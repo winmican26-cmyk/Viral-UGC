@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-surface="workspace">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Viral Video UGC</title>
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="stylesheet" href="/tokens.css" />
+<script type="module" crossorigin src="/assets/e_t-ViRn-E.js"></script>
+<link rel="stylesheet" crossorigin href="/assets/a_Dl8cQwQU.css">
+<style>#vv-flow{position:relative;z-index:50;margin:16px auto;max-width:980px;background:#111;color:#fff;border:2px solid #f5c518;border-radius:16px;padding:20px;font-family:system-ui,sans-serif}#vv-flow h2{margin:0 0 6px}.vv-steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.vv-step{padding:8px 12px;border-radius:999px;background:#222;border:1px solid #444}.vv-step.on{background:#f5c518;color:#111;font-weight:700}.vv-step.done{background:#1d5c2e}.vv-row{display:flex;gap:10px;flex-wrap:wrap}#vv-niche{flex:1;min-width:240px;padding:14px;border-radius:10px;font-size:16px}#vv-run{background:#f5c518;color:#111;border:0;padding:14px 22px;border-radius:10px;font-weight:800;cursor:pointer}.vv-card{background:#1b1b1b;border:1px solid #333;border-radius:12px;padding:14px;margin:10px 0}.vv-score{color:#f5c518;font-weight:800;font-size:20px}.vv-card a{color:#8ecbff}.vv-copy{background:#333;color:#fff;border:1px solid #555;border-radius:8px;padding:8px 12px;cursor:pointer}pre{white-space:pre-wrap;font-family:inherit}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){if(!location.pathname.startsWith('/app/intel'))return;var box=document.createElement('section');box.id='vv-flow';
+box.innerHTML='<h2>Viral pipeline: Search \u2192 Rate \u2192 Rewrite \u2192 Remake</h2><p>One flow, one click. Enter a niche and we find viral videos, rate them, rewrite the winning script, and build your remake plan.</p><div class="vv-steps"><span class="vv-step">1 Search</span><span class="vv-step">2 Rate</span><span class="vv-step">3 Rewrite</span><span class="vv-step">4 Remake</span></div><div class="vv-row"><input id="vv-niche" placeholder="Enter a niche (e.g. anti-anxiety dog gear)" aria-label="Niche"><button id="vv-run">Run full pipeline</button></div><div id="vv-status" role="status">Ready. Step 1: enter a niche.</div><div id="vv-out"></div>';
+function mount(){var r=document.getElementById('root');if(r)r.parentNode.insertBefore(box,r);else document.body.prepend(box);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+function step(n){box.querySelectorAll('.vv-step').forEach(function(el,i){el.className='vv-step'+(i<n?' done':i===n?' on':'');});}
+function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
+function post(u,d){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('Request failed '+r.status));return j;});});}
+box.addEventListener('click',function(e){if(e.target.classList.contains('vv-copy')){navigator.clipboard&&navigator.clipboard.writeText(e.target.getAttribute('data-copy')||'');e.target.textContent='Copied';return;}if(e.target.id!=='vv-run')return;var niche=box.querySelector('#vv-niche').value.trim(),st=box.querySelector('#vv-status'),out=box.querySelector('#vv-out'),btn=e.target;if(!niche){st.textContent='Enter a niche first, then run the pipeline.';return;}btn.disabled=true;out.innerHTML='';step(0);st.textContent='1/4 Searching viral videos for '+niche+'...';
+post('/api/accounts/discover',{niche:niche,platform:'youtube_shorts'}).then(function(d){step(1);st.textContent='2/4 Rated '+d.videos.length+' videos. Rewriting the winner...';var html='<h3>Rated viral videos</h3>'+d.videos.slice(0,6).map(function(v){return '<div class="vv-card"><span class="vv-score">'+v.score+'/100</span> <a href="'+esc(v.url)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a><br><small>'+esc(v.author)+' - '+Number(v.metrics.views||0).toLocaleString()+' views - '+esc((v.whyItWorks.hook||[])[0]||'')+'</small></div>';}).join('');out.innerHTML=html;step(2);return post('/api/accounts/remix',{niche:niche,brief:d.brief,video:d.videos[0]}).then(function(r){step(3);out.innerHTML=html+'<h3>Rewritten script</h3><div class="vv-card"><pre>'+esc(r.script.full)+'</pre><button class="vv-copy" data-copy="'+esc(r.script.full)+'">Copy script</button></div><h3>Remake plan</h3><div class="vv-card"><strong>'+esc(r.remake.title)+'</strong><br>'+esc(r.remake.format)+'<pre>'+esc(r.storyboard.map(function(s){return s.time+' '+s.shot+' | On screen: '+s.onscreen+' | Say: '+s.line;}).join('\n'))+'</pre><p>'+esc(r.remake.caption)+'</p><button class="vv-copy" data-copy="'+esc(r.remake.voiceover)+'">Copy voiceover</button></div>';step(4);st.textContent='Done: search, rating, rewrite and remake complete.';});}).catch(function(err){st.textContent='Something went wrong: '+err.message+'. Try again - no dead end.';}).finally(function(){btn.disabled=false;});});
+box.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='vv-niche')box.querySelector('#vv-run').click();});})();
+</script>
+</body>
+</html>
