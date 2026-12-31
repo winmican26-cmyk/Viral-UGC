@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/gateway?p=:path*" },
     { "source": "/assets/:path*", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/assets/:path*" },
     { "source": "/tokens.css", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/tokens.css" },
     { "source": "/logo.png", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/logo.png" },
