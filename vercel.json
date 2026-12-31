@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/assets/:path*", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/assets/:path*" },
+    { "source": "/tokens.css", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/tokens.css" },
+    { "source": "/logo.png", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/logo.png" },
+    { "source": "/favicon.png", "destination": "https://micany-viral-ps9ozi37l-mikemediainstitute-bots-projects.vercel.app/favicon.png" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
