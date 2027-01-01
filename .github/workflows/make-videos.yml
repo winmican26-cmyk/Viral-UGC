@@ -1,0 +1,76 @@
+name: Make videos
+on:
+  push:
+    paths: ['.github/workflows/make-videos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install pillow edge-tts
+      - name: Render
+        run: |
+          mkdir -p media
+          cat > /tmp/make.py <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import os, subprocess, textwrap
+          F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          def font(s): return ImageFont.truetype(F,s)
+          def wrap(d,t,f,w):
+              lines=[]
+              for p in t.split('\n'):
+                  lines+=textwrap.wrap(p,width=max(10,int(w/(f.size*0.55)))) or ['']
+              return lines
+          def center(d,t,y,f,fill,w=1080):
+              for line in wrap(d,t,f,w-120):
+                  b=d.textbbox((0,0),line,font=f); d.text(((w-(b[2]-b[0]))/2,y),line,font=f,fill=fill); y+=f.size+18
+              return y
+          # banner + logo
+          img=Image.new('RGB',(2048,1152),(10,10,18)); d=ImageDraw.Draw(img)
+          for x in range(2048): d.line([(x,0),(x,1152)],fill=(10+int(x/2048*40),10,30+int(x/2048*60)))
+          center(d,'VIRALS AND UGCs',430,font(150),(245,197,24),2048)
+          center(d,'Search  >  Rate  >  Rewrite  >  Remake',650,font(72),(255,255,255),2048)
+          img.save('media/banner.png')
+          img=Image.new('RGB',(800,800),(10,10,18)); d=ImageDraw.Draw(img); d.ellipse([40,40,760,760],fill=(245,197,24))
+          center(d,'V',210,font(360),(10,10,18),800); center(d,'UGC',560,font(110),(10,10,18),800); img.save('media/logo.png')
+          videos=[
+           ('dog','STOP doing this','I Fixed Anti-Anxiety Dog Gear',[
+            'STOP scrolling if your dog gets anxious.','The mistake? Buying gear before calming the routine.','Show the before. Use the wrap. Breathe. Reward calm.','Same dog. Completely different result.','Subscribe, like, share - and watch again!'],
+            'Stop scrolling if your dog gets anxious. The mistake? Buying gear before calming the routine. Show the before. Use the wrap. Breathe. Reward calm. Same dog. Completely different result. Subscribe, like, share, and watch again!'),
+           ('realtor','STOP wasting hours','I Fixed AI Tools for Realtors',[
+            'STOP scrolling, realtors. AI can save your week.','The mistake? Starting with tools, not the listing problem.','Draft the listing. Make the video. Follow up automatically.','Same effort. More appointments.','Subscribe, like, share - and watch again!'],
+            'Stop scrolling, realtors. A I can save your week. The mistake? Starting with tools, not the listing problem. Draft the listing. Make the video. Follow up automatically. Same effort. More appointments. Subscribe, like, share, and watch again!')]
+          for name,hook,title,scenes,script in videos:
+              subprocess.run(['edge-tts','--voice','en-US-AriaNeural','--rate=+8%','--text',script,'--write-media',f'/tmp/{name}.mp3'],check=True)
+              dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'/tmp/{name}.mp3']))
+              per=max(4.0,dur/len(scenes))
+              parts=[]
+              for i,sc in enumerate(scenes):
+                  img=Image.new('RGB',(1080,1920),(12,12,22)); d=ImageDraw.Draw(img)
+                  for y in range(1920): d.line([(0,y),(1080,y)],fill=(12,12+int(y/1920*25),22+int(y/1920*55)))
+                  d.rounded_rectangle([60,90,1020,300],40,fill=(245,197,24))
+                  center(d,hook if i==0 else title,140,font(64),(10,10,18))
+                  center(d,sc,760,font(82),(255,255,255))
+                  center(d,'@ViralsAndUGCs',1680,font(54),(245,197,24))
+                  if i==len(scenes)-1: center(d,'SUBSCRIBE  LIKE  SHARE',1500,font(66),(255,255,255))
+                  p=f'/tmp/{name}{i}.png'; img.save(p); parts.append(p)
+              inputs=[]; filt=''
+              for i,p in enumerate(parts):
+                  inputs+=['-loop','1','-t',str(per),'-i',p]
+                  filt+=f"[{i}:v]scale=1200:2134,crop=1080:1920:x='60+30*sin(t)':y=107,zoompan=z='min(zoom+0.0012,1.12)':d={int(per*30)}:s=1080x1920:fps=30,format=yuv420p[v{i}];"
+              filt+=''.join(f'[v{i}]' for i in range(len(parts)))+f"concat=n={len(parts)}:v=1:a=0[v]"
+              subprocess.run(['ffmpeg','-y']+inputs+['-i',f'/tmp/{name}.mp3','-filter_complex',filt,'-map','[v]','-map',f'{len(parts)}:a','-c:v','libx264','-preset','veryfast','-c:a','aac','-shortest',f'media/{name}.mp4'],check=True)
+          PY
+          python3 /tmp/make.py
+          ls -lh media
+      - name: Commit media
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add media
+          git commit -m 'media: banner logo and remake videos' || exit 0
+          git push
